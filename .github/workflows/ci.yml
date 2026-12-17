@@ -136,10 +136,16 @@ jobs:
           # No DATABASE_URL: requests are off and the API refuses them.
           status="$(curl -fsS "$url/api/status")"
           grep -qE '"requests"[[:space:]]*:[[:space:]]*false' <<<"$status" || fail "/api/status answered $status"
+          # A valid request (passes validation), so the only reason to refuse it is the missing database.
           expect 503 -X POST "$url/api/requests" \
             -H 'Content-Type: application/json' \
             -H 'Origin: https://sherif.stride.kg' \
-            --data '{"name":"CI","phone":"+996700000000","service":"lichnaya-ohrana","message":"CI check"}'
+            --data '{"name":"CI check","phone":"+996700000000","service":"Другое","comment":"","consent":true,"website":""}'
+          # An invalid one is refused before the database is touched.
+          expect 400 -X POST "$url/api/requests" \
+            -H 'Content-Type: application/json' \
+            -H 'Origin: https://sherif.stride.kg' \
+            --data '{"name":"CI check","phone":"+996700000000","service":"lichnaya-ohrana","consent":true}'
       - name: Show container logs
         if: failure()
         run: |
