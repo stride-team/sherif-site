@@ -1,0 +1,54 @@
+# Local development: the site and Go server from ./Dockerfile plus Postgres.
+#
+#   cp .env.example .env    # optional: every value below has a local default
+#   docker compose up --build
+#
+# Site: http://localhost:3000   Requests: http://localhost:3000/admin/requests
+# These credentials are for local use only. Production variables are set in
+# the Stride Hosting cabinet, not here.
+name: sherif
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sherif}
+      POSTGRES_USER: ${POSTGRES_USER:-sherif}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sherif-local-only}
+    ports:
+      # Loopback only, so `go run .` and `go test` on the host can reach it.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      args:
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-sherif}:${POSTGRES_PASSWORD:-sherif-local-only}@db:5432/${POSTGRES_DB:-sherif}?sslmode=disable
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
+      PREVIEW_MODE: ${PREVIEW_MODE:-true}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      ADMIN_USER: ${ADMIN_USER:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # No reverse proxy in front locally, so forwarded headers are not trusted.
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

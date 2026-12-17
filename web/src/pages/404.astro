@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+---
+<Base title="Страница не найдена — «Шериф Плюс»" description="Такой страницы на сайте агентства «Шериф Плюс» нет. Перейдите на главную, чтобы выбрать услугу или связаться с агентством." canonical={false}>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex" />
+  </Fragment>
+  <section class="nf" aria-labelledby="nf-h">
+    <div class="wrap">
+      <p class="code" aria-hidden="true">404</p>
+      <h1 class="h2" id="nf-h">Страница не найдена</h1>
+      <p class="muted">Возможно, ссылка устарела. Перейдите на главную или выберите услугу.</p>
+      <a class="btn btn-lg" href="/">На главную <Arrow dir="h" /></a>
+    </div>
+  </section>
+</Base>

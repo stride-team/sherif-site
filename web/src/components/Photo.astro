@@ -1,0 +1,28 @@
+---
+import { Picture } from 'astro:assets';
+interface Props {
+  src: ImageMetadata;
+  alt?: string;
+  sizes?: string;
+  pos?: string;
+  eager?: boolean;
+  widths?: number[];
+  class?: string;
+}
+const { src, alt = '', sizes = '100vw', pos = '', eager = false, widths, class: cls = '' } = Astro.props;
+const w = widths ?? [480, 768, 1080, 1440, 1920].filter((x) => x <= src.width).concat(src.width > 1920 ? [] : [src.width]);
+const uniq = [...new Set(w)].sort((a, b) => a - b);
+---
+<div class:list={['ph', cls]}>
+  <Picture
+    src={src}
+    alt={alt}
+    formats={['avif', 'webp']}
+    widths={uniq}
+    sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding="async"
+    class={pos}
+  />
+</div>

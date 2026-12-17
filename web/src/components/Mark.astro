@@ -1,0 +1,7 @@
+---
+// Фирменный щит со звездой: контур, внутренняя линия и звезда.
+import { SHIELD, INNER, STAR } from '../data/shield';
+interface Props { class?: string }
+const { class: cls = 'mark' } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 100 120" aria-hidden="true" focusable="false"><path class="s" d={SHIELD} /><path class="in" d={INNER} /><path class="st" d={STAR} /></svg>

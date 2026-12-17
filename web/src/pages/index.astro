@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../sections/Hero.astro';
+import Services from '../sections/Services.astro';
+import Advantages from '../sections/Advantages.astro';
+import About from '../sections/About.astro';
+import Cta from '../sections/Cta.astro';
+
+const title = 'Охрана в Бишкеке — «Шериф Плюс»: личная охрана, охрана имущества, инкассация';
+const description =
+  'Охранно-детективное агентство в Бишкеке: телохранители и сопровождение, охрана домов, офисов, магазинов и складов, инкассация для бизнеса. Конфиденциально, по договору.';
+---
+<Base title={title} description={description} home>
+  <Hero />
+  <Services />
+  <Advantages />
+  <About />
+  <Cta />
+</Base>

@@ -1,0 +1,20 @@
+# The image needs only the sources in web/ and server/.
+*
+!web
+!web/**
+!server
+!server/**
+
+# Generated or local-only files inside them
+**/node_modules
+web/dist
+web/.astro
+server/sherif
+server/sherif.exe
+**/.env
+**/.env.*
+**/*.log
+**/.git
+**/.claude
+**/.DS_Store
+**/Thumbs.db

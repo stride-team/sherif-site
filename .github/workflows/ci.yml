@@ -1,0 +1,147 @@
+name: Sherif CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    env:
+      PUBLIC_SITE_URL: https://sherif.stride.kg
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build the Astro site
+        run: npm run build
+      - name: Audit the build
+        run: npm run check
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: sherif
+          POSTGRES_PASSWORD: sherif-ci-only
+          POSTGRES_DB: sherif_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sherif -d sherif_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://sherif:sherif-ci-only@localhost:5432/sherif_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::Run gofmt -w on these files:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Vet
+        run: go vet ./...
+      - name: Test with Postgres
+        run: go test -race ./...
+
+  docker:
+    needs: [web, server]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build the Stride Hosting image
+        run: docker build -t sherif .
+      - name: Start the container
+        run: docker run -d --name sherif -p 127.0.0.1:8010:3000 sherif
+      - name: Wait for /healthz
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8010/healthz >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::/healthz did not answer within 30 seconds"
+          exit 1
+      - name: Test the Stride Hosting container
+        run: |
+          url=http://127.0.0.1:8010
+          fail() { echo "::error::$*"; exit 1; }
+          expect() {
+            local want=$1 got
+            shift
+            got="$(curl -s -o /dev/null -w '%{http_code}' "$@")"
+            [ "$got" = "$want" ] || fail "$* answered $got, expected $want"
+            echo "$got $*"
+          }
+
+          docker exec sherif /app/sherif -healthcheck || fail "HEALTHCHECK command failed"
+
+          expect 200 "$url/"
+          home="$(curl -fsS "$url/")"
+          grep -q 'Шериф' <<<"$home" || fail "/ does not contain Шериф"
+
+          expect 200 "$url/uslugi/lichnaya-ohrana/"
+          expect 301 "$url/uslugi/lichnaya-ohrana"
+          location="$(curl -s -o /dev/null -w '%{redirect_url}' "$url/uslugi/lichnaya-ohrana")"
+          [[ "$location" == */uslugi/lichnaya-ohrana/ ]] || fail "redirect goes to '$location'"
+          expect 404 "$url/does-not-exist/"
+          expect 200 "$url/sitemap.xml"
+
+          # Preview mode: the whole site is closed to robots, not only /admin/.
+          robots="$(curl -fsS "$url/robots.txt")"
+          grep -qE '^Disallow: /[[:space:]]*$' <<<"$robots" || fail "robots.txt has no 'Disallow: /' line"
+
+          headers="$(curl -fsS -o /dev/null -D - "$url/")"
+          grep -qi '^x-robots-tag:.*noindex' <<<"$headers" || fail "X-Robots-Tag: noindex is missing"
+          grep -qi '^x-content-type-options: *nosniff' <<<"$headers" || fail "X-Content-Type-Options: nosniff is missing"
+
+          # No DATABASE_URL: requests are off and the API refuses them.
+          status="$(curl -fsS "$url/api/status")"
+          grep -qE '"requests"[[:space:]]*:[[:space:]]*false' <<<"$status" || fail "/api/status answered $status"
+          expect 503 -X POST "$url/api/requests" \
+            -H 'Content-Type: application/json' \
+            -H 'Origin: https://sherif.stride.kg' \
+            --data '{"name":"CI","phone":"+996700000000","service":"lichnaya-ohrana","message":"CI check"}'
+      - name: Show container logs
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs sherif || true

@@ -1,0 +1,169 @@
+---
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import fontCyr from '@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?url';
+import Mark from '../components/Mark.astro';
+import Arrow from '../components/Arrow.astro';
+import Icon from '../components/Icon.astro';
+import { contacts, services, wa, generalMsg } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  home?: boolean;
+  image?: string;
+  canonical?: boolean;
+}
+const { title, description, home = false, image, canonical: withCanonical = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(image ?? '/og.jpg', Astro.site).href;
+const ogSized = !image;
+const base = home ? '' : '/';
+const nav = [
+  ['Услуги', `${base}#services`],
+  ['О компании', `${base}#about`],
+  ['Преимущества', `${base}#advantages`],
+  ['Контакты', `${base}#contacts`],
+];
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'SecurityService',
+  name: contacts.legal,
+  alternateName: contacts.name,
+  url: new URL('/', Astro.site).href,
+  telephone: contacts.phones.map((p) => p.href.replace('tel:', '')),
+  email: contacts.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'ул. Молдокулова, 10/2', addressLocality: 'Бишкек', addressCountry: 'KG' },
+  areaServed: { '@type': 'City', name: 'Бишкек' },
+  sameAs: [contacts.instagram],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Услуги',
+    itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, url: new URL(`/uslugi/${s.slug}/`, Astro.site).href } })),
+  },
+};
+const x = 'M5 5l14 14M19 5 5 19';
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {withCanonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#F6F4EF" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content={contacts.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    {ogSized && <meta property="og:image:width" content="1200" />}
+    {ogSized && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={fontCyr} as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(org)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Перейти к содержанию</a>
+
+    <header class="hdr">
+      <div class="wrap">
+        <a class="logo" href="/" aria-label="Шериф Плюс — на главную"><Mark /><span class="lw"><b>ШЕРИФ ПЛЮС</b><small>Охранное агентство</small></span></a>
+        <nav class="nav" aria-label="Основная навигация">{nav.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
+        <div class="hdr-r">
+          <a class="hdr-ph" href={contacts.phones[0].href}>{contacts.phones[0].label}</a>
+          <a class="btn btn-sm" href={wa(generalMsg)} target="_blank" rel="noopener" data-offer data-msg={generalMsg}>Консультация</a>
+          <button class="burger" type="button" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false"><span><i></i><i></i><i></i></span></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a class="logo" href="/" aria-label="Шериф Плюс — на главную"><Mark /><span class="lw"><b>ШЕРИФ ПЛЮС</b><small>Охранное агентство</small></span></a>
+            <p>Охранно-детективное агентство в&nbsp;Бишкеке: личная охрана, охрана имущества и&nbsp;инкассация.</p>
+            <div class="soc">
+              <a href={contacts.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="ig" /></a>
+              <a href={wa(generalMsg)} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="wa" /></a>
+              <a href={`mailto:${contacts.email}`} aria-label="Почта"><Icon name="mail" /></a>
+            </div>
+          </div>
+          <nav class="foot-col" aria-label="Услуги">
+            <h2>Услуги</h2>
+            {services.map((s) => <a href={`/uslugi/${s.slug}/`}>{s.title}</a>)}
+          </nav>
+          <nav class="foot-col" aria-label="О компании">
+            <h2>О компании</h2>
+            <a href={`${base}#about`}>О нас</a>
+            <a href={`${base}#advantages`}>Преимущества</a>
+            <a href={`${base}#contacts`}>Контакты</a>
+          </nav>
+          <div class="foot-col">
+            <h2>Контакты</h2>
+            {contacts.phones.map((p) => <a href={p.href}><Icon name="phone" />{p.label}</a>)}
+            <a href={contacts.map} target="_blank" rel="noopener"><Icon name="pin" />{contacts.address}</a>
+            <a href={`mailto:${contacts.email}`}><Icon name="mail" />{contacts.email}</a>
+          </div>
+        </div>
+        <div class="foot-bot">
+          <p>© {new Date().getFullYear()} {contacts.legal}</p>
+          <a href="/privacy/">Политика конфиденциальности</a>
+        </div>
+      </div>
+    </footer>
+
+    <dialog class="dlg" id="ask" aria-labelledby="ask-h" data-wa={contacts.whatsapp}>
+      <button class="x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d={x} /></svg></button>
+      <p class="eyebrow">WhatsApp</p>
+      <h2 class="h2" id="ask-h">Обсудить задачу</h2>
+      <p class="ask-note">Откроется WhatsApp с готовым сообщением — его можно изменить перед отправкой. Имена и адреса лучше обсудить лично.</p>
+      <blockquote class="ask-msg">{generalMsg}</blockquote>
+      <a class="btn btn-lg" href={wa(generalMsg)} target="_blank" rel="noopener" data-ask-go>Открыть WhatsApp <Arrow /></a>
+      <div class="ask-ph"><span>Или позвоните:</span>{contacts.phones.map((p) => <a href={p.href}>{p.label}</a>)}</div>
+    </dialog>
+
+    <dialog class="dlg" id="lead-dlg" aria-labelledby="lead-h">
+      <button class="x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d={x} /></svg></button>
+      <form class="lead" data-lead novalidate>
+        <p class="eyebrow">Заявка</p>
+        <h2 class="h2" id="lead-h">Оставить заявку</h2>
+        <p class="ask-note">Агентство перезвонит, чтобы уточнить задачу. Адреса и маршруты в заявке не указывайте — их лучше обсудить лично.</p>
+        <div class="fields">
+          <label class="field">Имя<input name="name" autocomplete="name" required minlength="2" maxlength="80" /></label>
+          <label class="field">Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="32" placeholder="+996" /></label>
+          <label class="field field-wide">Услуга
+            <select name="service">{services.map((s) => <option value={s.title}>{s.title}</option>)}<option value="Другое">Другое</option></select>
+          </label>
+          <label class="field field-wide">Комментарий, необязательно<input name="comment" maxlength="300" autocomplete="off" /></label>
+        </div>
+        <label class="hp" aria-hidden="true">Не заполняйте это поле<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <label class="consent"><input type="checkbox" name="consent" required /><span>Даю согласие на обработку персональных данных в соответствии с <a href="/privacy/">политикой конфиденциальности</a></span></label>
+        <button class="btn btn-lg" type="submit">Отправить заявку <Arrow /></button>
+        <p class="lead-status" role="status" data-lead-status></p>
+      </form>
+    </dialog>
+
+    <dialog class="menu" id="menu" aria-label="Меню">
+      <div class="menu-top"><a class="logo" href="/" aria-label="На главную"><Mark /><span class="lw"><b>ШЕРИФ ПЛЮС</b></span></a><button class="x" type="button" aria-label="Закрыть меню"><svg viewBox="0 0 24 24"><path d={x} /></svg></button></div>
+      <nav aria-label="Меню">{nav.map(([t, h]) => <a href={h}>{t}</a>)}<a href="/privacy/">Политика конфиденциальности</a></nav>
+      <div class="menu-c">{contacts.phones.map((p) => <a href={p.href}>{p.label}</a>)}<a class="btn btn-lg" href={wa(generalMsg)} target="_blank" rel="noopener">Написать в WhatsApp <Arrow /></a></div>
+    </dialog>
+
+    <script>
+      import { boot } from '../scripts/main';
+      boot();
+    </script>
+  </body>
+</html>
