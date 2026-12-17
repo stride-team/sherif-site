@@ -1,58 +1,73 @@
-// Generates favicon.svg, PNG app icons and site.webmanifest for «Шериф Плюс».
-// Run from the web folder: node scripts/icons.mjs
+// Иконки сайта из логотипа агентства (src/assets/brand/logo.png, см. scripts/logo.mjs):
+// favicon.ico (16/32/48), favicon-96.png, apple-touch-icon, иконки PWA и site.webmanifest.
+// Запуск из web/: node scripts/logo.mjs && node scripts/icons.mjs
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url));
 const outDir = at('../public/');
-
+const LOGO = at('../src/assets/brand/logo.png');
 const IVORY = '#F6F4EF';
-const NAVY = '#14233B';
-const GOLD = '#C9A35B';
 
-// Paths are authored in a 100x120 viewBox.
-const SHIELD =
-  'M50 3C38 11 22 13 6 10L6 58C6 86 26 104 50 117C74 104 94 86 94 58L94 10C78 13 62 11 50 3Z';
-const INNER =
-  'M50 13C41 18.5 28 20.5 15 18.5L15 58C15 80 30 96 50 106.5C70 96 85 80 85 58L85 18.5C72 20.5 59 18.5 50 13Z';
-const STAR =
-  'M50 41L54.11 52.34L66.17 52.75L56.66 60.16L60 71.75L50 65L40 71.75L43.34 60.16L33.83 52.75L45.89 52.34Z';
-
-// Favicon: transparent background, navy outline flips to ivory on dark tabs.
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -2 124 124"><style>.s{stroke:${NAVY}}@media (prefers-color-scheme:dark){.s{stroke:${IVORY}}}</style><path class="s" d="${SHIELD}" fill="none" stroke-width="6" stroke-linejoin="round"/><path d="${INNER}" fill="none" stroke="${GOLD}" stroke-opacity=".6" stroke-width="2.4"/><path d="${STAR}" fill="${GOLD}"/></svg>
-`;
-await writeFile(outDir + 'favicon.svg', favicon);
-console.log('wrote favicon.svg');
-
-// `fraction` is the share of the icon height the shield occupies.
-export function iconSvg(size, fraction) {
-  const k = (fraction * size) / 120;
-  const ox = (size - 100 * k) / 2;
-  const oy = (size - 120 * k) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-<rect width="${size}" height="${size}" fill="${IVORY}"/>
-<g transform="translate(${ox} ${oy}) scale(${k})">
-<path d="${SHIELD}" fill="none" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/>
-<path d="${INNER}" fill="none" stroke="${GOLD}" stroke-opacity=".6" stroke-width="2"/>
-<path d="${STAR}" fill="${GOLD}"/>
-</g>
-</svg>`;
+/** Логотип высотой h px: уменьшение — lanczos, увеличение — с лёгкой резкостью. */
+async function logoAt(h) {
+  const { height } = await sharp(LOGO).metadata();
+  let img = sharp(LOGO).resize({ height: h, kernel: 'lanczos3' });
+  if (h > height) img = img.sharpen({ sigma: 0.6 });
+  return img.png().toBuffer();
 }
 
-const targets = [
-  { file: 'apple-touch-icon.png', size: 180, fraction: 0.62 },
-  { file: 'icon-192.png', size: 192, fraction: 0.62 },
-  { file: 'icon-512.png', size: 512, fraction: 0.62 },
-  // Maskable: artwork kept within the central 80% safe zone.
-  { file: 'icon-maskable-512.png', size: 512, fraction: 0.52 },
-];
-
-for (const t of targets) {
-  await sharp(Buffer.from(iconSvg(t.size, t.fraction)), { density: 72 * 4 })
-    .resize(t.size, t.size)
+/** Квадрат size×size: логотип по центру, занимает fraction высоты; фон — прозрачный или цвет. */
+async function tile(size, fraction, background) {
+  const logo = await logoAt(Math.round(size * fraction));
+  const bg = background ? { r: 0xf6, g: 0xf4, b: 0xef, alpha: 1 } : { r: 0, g: 0, b: 0, alpha: 0 };
+  return sharp({ create: { width: size, height: size, channels: 4, background: bg } })
+    .composite([{ input: logo, gravity: 'center' }])
     .png({ compressionLevel: 9 })
-    .toFile(outDir + t.file);
+    .toBuffer();
+}
+
+// favicon: щит почти во всю высоту, фон прозрачный.
+const favSizes = [16, 32, 48];
+const favPngs = await Promise.all(favSizes.map((s) => tile(s, 1, false)));
+
+// ICO-контейнер с PNG внутри (поддерживают все современные браузеры).
+function ico(images, sizes) {
+  const head = Buffer.alloc(6 + 16 * images.length);
+  head.writeUInt16LE(0, 0);
+  head.writeUInt16LE(1, 2);
+  head.writeUInt16LE(images.length, 4);
+  let offset = head.length;
+  images.forEach((img, i) => {
+    const e = 6 + 16 * i;
+    head.writeUInt8(sizes[i] % 256, e);
+    head.writeUInt8(sizes[i] % 256, e + 1);
+    head.writeUInt8(0, e + 2);
+    head.writeUInt8(0, e + 3);
+    head.writeUInt16LE(1, e + 4);
+    head.writeUInt16LE(32, e + 6);
+    head.writeUInt32LE(img.length, e + 8);
+    head.writeUInt32LE(offset, e + 12);
+    offset += img.length;
+  });
+  return Buffer.concat([head, ...images]);
+}
+await writeFile(outDir + 'favicon.ico', ico(favPngs, favSizes));
+console.log('wrote favicon.ico (16, 32, 48)');
+await writeFile(outDir + 'favicon-96.png', await tile(96, 1, false));
+console.log('wrote favicon-96.png');
+
+// Иконки для телефона и PWA: логотип на светлой плитке.
+const targets = [
+  { file: 'apple-touch-icon.png', size: 180, fraction: 0.8 },
+  { file: 'icon-192.png', size: 192, fraction: 0.8 },
+  { file: 'icon-512.png', size: 512, fraction: 0.8 },
+  // Maskable: рисунок внутри центральной безопасной зоны (80%).
+  { file: 'icon-maskable-512.png', size: 512, fraction: 0.62 },
+];
+for (const t of targets) {
+  await writeFile(outDir + t.file, await tile(t.size, t.fraction, true));
   console.log(`wrote ${t.file} (${t.size}x${t.size})`);
 }
 

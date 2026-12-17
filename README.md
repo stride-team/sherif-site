@@ -60,7 +60,8 @@ npm run dev
 | `npm run build` | собирает сайт в `web/dist` |
 | `npm run check` | проверяет собранный сайт: ссылки, якоря, alt, мета-теги, размеры страниц |
 | `npm run images -- <папка>` | готовит исходные фотографии (обрезка, цветокоррекция) |
-| `node scripts/icons.mjs` | пересобирает иконки сайта |
+| `node scripts/logo.mjs` | вырезает логотип из `src/assets/brand/logo-source.png` (прозрачный фон) |
+| `node scripts/icons.mjs` | пересобирает из логотипа favicon и иконки для телефона |
 | `node scripts/og.mjs` | пересобирает превью для соцсетей `public/og.jpg` |
 
 ### Сервер

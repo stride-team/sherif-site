@@ -1,0 +1,10 @@
+---
+// Логотип агентства: щит с орлом и звездой (src/assets/brand/logo.png, готовит scripts/logo.mjs).
+// Исходник маленький (93×116 после обрезки), поэтому показываем его не выше 58 px:
+// тогда и на экранах с двойной плотностью картинка не растягивается.
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+interface Props { h?: number; class?: string; eager?: boolean }
+const { h = 46, class: cls = 'mark', eager = false } = Astro.props;
+---
+<Image src={logo} alt="" class={cls} height={h} densities={[1, 2]} format="webp" loading={eager ? 'eager' : 'lazy'} decoding="async" />

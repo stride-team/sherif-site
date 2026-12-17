@@ -2,7 +2,7 @@
 import '@fontsource-variable/manrope';
 import '../styles/global.css';
 import fontCyr from '@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?url';
-import Mark from '../components/Mark.astro';
+import Logo from '../components/Logo.astro';
 import Arrow from '../components/Arrow.astro';
 import Icon from '../components/Icon.astro';
 import { contacts, services, wa, generalMsg } from '../data/site';
@@ -31,6 +31,7 @@ const org = {
   name: contacts.legal,
   alternateName: contacts.name,
   url: new URL('/', Astro.site).href,
+  logo: new URL('/logo.png', Astro.site).href,
   telephone: contacts.phones.map((p) => p.href.replace('tel:', '')),
   email: contacts.email,
   address: { '@type': 'PostalAddress', streetAddress: 'ул. Молдокулова, 10/2', addressLocality: 'Бишкек', addressCountry: 'KG' },
@@ -64,7 +65,8 @@ const x = 'M5 5l14 14M19 5 5 19';
     {ogSized && <meta property="og:image:width" content="1200" />}
     {ogSized && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={fontCyr} as="font" type="font/woff2" crossorigin />
@@ -76,7 +78,7 @@ const x = 'M5 5l14 14M19 5 5 19';
 
     <header class="hdr">
       <div class="wrap">
-        <a class="logo" href="/" aria-label="Шериф Плюс — на главную"><Mark /><span class="lw"><b>ШЕРИФ ПЛЮС</b><small>Охранное агентство</small></span></a>
+        <a class="logo" href="/" aria-label="Шериф Плюс — на главную"><Logo eager /><span class="lw"><b>ШЕРИФ ПЛЮС</b><small>Охранное агентство</small></span></a>
         <nav class="nav" aria-label="Основная навигация">{nav.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
         <div class="hdr-r">
           <a class="hdr-ph" href={contacts.phones[0].href}>{contacts.phones[0].label}</a>
@@ -92,7 +94,7 @@ const x = 'M5 5l14 14M19 5 5 19';
       <div class="wrap">
         <div class="foot-grid">
           <div class="foot-brand">
-            <a class="logo" href="/" aria-label="Шериф Плюс — на главную"><Mark /><span class="lw"><b>ШЕРИФ ПЛЮС</b><small>Охранное агентство</small></span></a>
+            <a class="logo" href="/" aria-label="Шериф Плюс — на главную"><Logo h={56} /><span class="lw"><b>ШЕРИФ ПЛЮС</b><small>Охранное агентство</small></span></a>
             <p>Охранно-детективное агентство в&nbsp;Бишкеке: личная охрана, охрана имущества и&nbsp;инкассация.</p>
             <div class="soc">
               <a href={contacts.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="ig" /></a>
@@ -156,7 +158,7 @@ const x = 'M5 5l14 14M19 5 5 19';
     </dialog>
 
     <dialog class="menu" id="menu" aria-label="Меню">
-      <div class="menu-top"><a class="logo" href="/" aria-label="На главную"><Mark /><span class="lw"><b>ШЕРИФ ПЛЮС</b></span></a><button class="x" type="button" aria-label="Закрыть меню"><svg viewBox="0 0 24 24"><path d={x} /></svg></button></div>
+      <div class="menu-top"><a class="logo" href="/" aria-label="На главную"><Logo h={40} /><span class="lw"><b>ШЕРИФ ПЛЮС</b></span></a><button class="x" type="button" aria-label="Закрыть меню"><svg viewBox="0 0 24 24"><path d={x} /></svg></button></div>
       <nav aria-label="Меню">{nav.map(([t, h]) => <a href={h}>{t}</a>)}<a href="/privacy/">Политика конфиденциальности</a></nav>
       <div class="menu-c">{contacts.phones.map((p) => <a href={p.href}>{p.label}</a>)}<a class="btn btn-lg" href={wa(generalMsg)} target="_blank" rel="noopener">Написать в WhatsApp <Arrow /></a></div>
     </dialog>

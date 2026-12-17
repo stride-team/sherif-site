@@ -103,10 +103,9 @@ a:hover > .arw.down svg, button:hover > .arw.down svg { transform: translateY(3p
 .ico-s { width: 18px; height: 18px; stroke-width: 2 }
 
 /* ── логотип ────────────────────────────────────── */
-.mark { width: 30px; height: 36px; flex: none }
-.mark .s { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linejoin: round }
-.mark .in { fill: none; stroke: var(--gold); stroke-width: 2.5; opacity: .7 }
-.mark .st { fill: var(--gold) }
+.mark { width: auto; height: 46px; flex: none }
+.foot .mark { height: 56px }
+.menu-top .mark { height: 40px }
 .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--ink) }
 .lw { display: grid; line-height: 1.05 }
 .lw b { font-size: 16px; font-weight: 800; letter-spacing: .16em }
@@ -130,7 +129,7 @@ a:hover > .arw.down svg, button:hover > .arw.down svg { transform: translateY(3p
 .burger span { display: grid; gap: 5px; width: 18px }
 .burger i { display: block; height: 2px; border-radius: 2px; background: var(--ink) }
 @media (max-width: 1100px) { .nav { display: none } .burger { display: grid } }
-@media (max-width: 640px) { .hdr-ph { display: none } .lw small { display: none } .hdr .btn { display: none } }
+@media (max-width: 640px) { .hdr-ph { display: none } .lw small { display: none } .hdr .btn { display: none } .hdr .mark { height: 40px } }
 
 /* ── первый экран ───────────────────────────────── */
 .hero { padding-block: clamp(28px, 4.5vw, 56px) clamp(8px, 2vw, 24px) }
@@ -261,10 +260,6 @@ a:hover > .arw.down svg, button:hover > .arw.down svg { transform: translateY(3p
 .cta .eyebrow { color: var(--gold) }
 .cta-acts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; max-width: 460px }
 .sec-cta { padding-top: 0 }
-.cta-mark { position: absolute; right: -40px; top: -60px; width: 300px; height: 360px; opacity: .12; pointer-events: none }
-.cta-mark .s { fill: none; stroke: var(--gold); stroke-width: 2 }
-.cta-mark .in { fill: none; stroke: var(--gold); stroke-width: 1 }
-.cta-mark .st { fill: var(--gold) }
 .cta > div:first-child { position: relative; z-index: 1 }
 .cts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px }
 .ct { display: grid; gap: 8px; align-content: start; padding: 24px; background: var(--card); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line) }
