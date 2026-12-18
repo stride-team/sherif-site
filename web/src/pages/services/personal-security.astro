@@ -1,0 +1,145 @@
+---
+import { getImage } from 'astro:assets';
+import guard from '../../assets/photos/guard.jpg';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import ServiceQuestions from '../../components/ServiceQuestions.astro';
+import ServiceArtwork from '../../components/ServiceArtwork.astro';
+import ServiceTrail from '../../components/ServiceTrail.astro';
+import ServiceEnquiry from '../../components/ServiceEnquiry.astro';
+import { getServicePage, serviceBreadcrumbs } from '../../data/service-pages';
+import { contacts, wa } from '../../data/site';
+import '../../styles/service-editorial.css';
+
+const service = getServicePage('personal-security');
+const trail = [{ label: 'Главная', href: '/' }, { label: 'Услуги', href: '/services/' }, { label: service.title, href: service.href }];
+const og = await getImage({ src: guard, width: 1200, format: 'jpg' });
+const schema = JSON.stringify(serviceBreadcrumbs(Astro.site, trail));
+const steps = [
+  ['Первый контакт', 'Расскажите в общих чертах, какой вид сопровождения вас интересует.'],
+  ['Обсуждение формата', 'Уточните, нужна ли разовая помощь или регулярное сопровождение.'],
+  ['Согласование условий', 'Обсудите сроки, стоимость и границы ответственности.'],
+  ['Начало работы', 'Действуем в рамках согласованного формата.'],
+];
+---
+<Base title={service.seoTitle} description={service.seoDescription} image={og.src}>
+  <script type="application/ld+json" slot="head" set:html={schema} />
+  <div class="ed-page personal">
+    <section class="personal-hero" aria-labelledby="personal-title">
+      <div class="wrap">
+        <ServiceTrail items={trail} />
+        <div class="personal-hero-grid">
+          <div class="personal-copy">
+            <p class="eyebrow">01 / Личная охрана</p>
+            <h1 class="ed-display" id="personal-title">Свобода передвижения.<br /><span>Уверенность в защите.</span></h1>
+            <p class="ed-lead">{service.intro}</p>
+            <div class="ed-actions">
+              <a class="btn" href={wa(service.message)} data-offer data-msg={service.message} target="_blank" rel="noopener noreferrer">Обсудить сопровождение <Arrow /></a>
+              <a class="ed-text-link" href={contacts.phones[0].href}>Позвонить</a>
+            </div>
+          </div>
+          <figure class="personal-image">
+            <ServiceArtwork kind={service.slug} uid="personal-portrait" sizes="(min-width: 931px) 108vw, 135vw" eager />
+            <figcaption class="ed-visual-caption"><span>Шериф Плюс / 01</span><span>{service.caption}</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="ed-section personal-formats" aria-labelledby="personal-formats-title">
+      <div class="wrap formats-grid">
+        <div>
+          <p class="eyebrow">Сопровождение</p>
+          <h2 class="ed-title" id="personal-formats-title">Защита, которая учитывает ваши планы.</h2>
+          <p class="ed-description">Личную охрану можно обсудить для себя, близких или деловых задач. Выбор формата зависит от обстоятельств, а не от готового пакета.</p>
+        </div>
+        <div class="format-ledger">
+          <article>
+            <p class="ed-numeral">01 / Разово</p>
+            <h3>На встречу или в поездку.</h3>
+            <p>Обозначьте примерную продолжительность и ситуацию в общих чертах.</p>
+          </article>
+          <article>
+            <p class="ed-numeral">02 / Регулярно</p>
+            <h3>Для постоянных задач.</h3>
+            <p>Обсудите, как часто требуется сопровождение и какие условия для вас существенны.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="ed-section personal-discretion" aria-labelledby="personal-discretion-title">
+      <div class="wrap discretion-grid">
+        <p class="ed-numeral discretion-edge">Принципы / 01</p>
+        <div>
+          <h2 class="ed-title" id="personal-discretion-title">Профессионализм начинается с такта.</h2>
+          <p class="ed-description">При выборе формата важно заранее обсудить роль сотрудников, требования к общению и границы конфиденциальности. Для первого обращения не нужны имена сопровождаемых людей, адреса или сведения о перемещениях.</p>
+        </div>
+        <aside class="discretion-note"><span class="ed-numeral">Первый контакт</span><p>Достаточно общей задачи. Остальное обсудите напрямую.</p></aside>
+      </div>
+    </section>
+
+    <section class="personal-process" aria-labelledby="personal-process-title">
+      <div class="wrap">
+        <p class="eyebrow">Этапы сотрудничества</p>
+        <h2 class="ed-title" id="personal-process-title">Четыре шага к&nbsp;согласованному формату.</h2>
+        <ol class="ed-steps">
+          {steps.map(([label, copy], i) => <li><p class="ed-numeral">0{i + 1}</p><h3>{label}</h3><p>{copy}</p></li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section class="ed-section personal-rates" aria-labelledby="personal-rates-title">
+      <div class="wrap rate-grid">
+        <h2 class="ed-title" id="personal-rates-title">От чего зависит стоимость.</h2>
+        <ul>
+          <li><span class="ed-numeral">01</span>Продолжительность сопровождения.</li>
+          <li><span class="ed-numeral">02</span>Разовый или регулярный формат.</li>
+          <li><span class="ed-numeral">03</span>Согласованные условия работы.</li>
+        </ul>
+      </div>
+    </section>
+
+    <ServiceQuestions questions={service.questions} />
+    <ServiceEnquiry heading="Начните с личной консультации." copy="Укажите, что вас интересует личная охрана. Для первого контакта этого достаточно." message={service.message} />
+  </div>
+</Base>
+<style>
+  .personal-hero { padding-block: clamp(16px, 2.2vw, 38px) clamp(55px, 8vw, 116px); }
+  .personal-hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; gap: clamp(22px, 3.4vw, 58px); }
+  .personal-copy .ed-display { font-size: clamp(2.25rem, 5vw, 5.85rem); text-wrap: initial; margin-block: clamp(16px, 3vw, 38px) clamp(17px, 2.6vw, 33px); }
+  .personal-copy h1 span { color: #615c50; }
+  .personal-copy .ed-actions { margin-top: clamp(21px, 4vw, 42px); }
+  .personal-image :global(.service-plate) { height: auto; aspect-ratio: 5 / 5.8; }
+  .personal-image :global(img) { object-position: 91% 51%; }
+  .personal-formats { background: var(--ed-sheet); }
+  .formats-grid { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, .87fr); gap: clamp(28px, 7vw, 110px); align-items: start; }
+  .formats-grid h2 { margin-block: 18px 22px; }
+  .format-ledger { border-top: 1px solid var(--ed-line); }
+  .format-ledger article { padding-block: clamp(20px, 3.4vw, 40px); border-bottom: 1px solid var(--ed-line); }
+  .format-ledger h3 { font-size: clamp(1.4rem, 3.1vw, 2.5rem); line-height: 1.14; letter-spacing: -.045em; margin-block: 10px 8px; }
+  .format-ledger article p:not(.ed-numeral) { color: var(--ed-muted); max-width: 38ch; }
+  .discretion-grid { display: grid; grid-template-columns: minmax(0, .25fr) minmax(0, 1.34fr) minmax(0, .55fr); gap: clamp(18px, 4vw, 66px); align-items: start; }
+  .discretion-edge { padding-top: .55rem; }
+  .discretion-grid .ed-description { margin-top: 25px; }
+  .discretion-note { border-left: 1px solid #a08655; padding: .4rem 0 .4rem 16px; font-size: .98rem; color: var(--ed-muted); }
+  .discretion-note p { margin-top: 8px; }
+  .personal-process { padding-bottom: var(--ed-space); }
+  .personal-process h2 { max-width: 18ch; margin-block: 18px 42px; }
+  .personal-rates { background: #e9e7db; }
+  .rate-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: start; gap: clamp(22px, 6vw, 75px); }
+  .rate-grid ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid #b9b4a2; }
+  .rate-grid li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 11px; align-items: baseline; border-bottom: 1px solid #b9b4a2; padding-block: 15px; font-weight: 680; }
+  @media (max-width: 930px) {
+    .personal-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .personal-copy .ed-display { font-size: clamp(2.24rem, 7.4vw, 5.4rem); }
+    .personal-image :global(.service-plate) { aspect-ratio: 16 / 10; }
+    .discretion-grid { grid-template-columns: minmax(0, .2fr) minmax(0, .8fr); }
+    .discretion-note { grid-column: 2; }
+  }
+  @media (max-width: 680px) {
+    .formats-grid, .discretion-grid, .rate-grid { grid-template-columns: minmax(0, 1fr); }
+    .discretion-note { grid-column: 1; }
+    .personal-image :global(.service-plate) { aspect-ratio: 5 / 4; }
+  }
+</style>

@@ -1,0 +1,201 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import ServiceArtwork from '../../components/ServiceArtwork.astro';
+import ServiceTrail from '../../components/ServiceTrail.astro';
+import ServiceQuestions from '../../components/ServiceQuestions.astro';
+import ServiceEnquiry from '../../components/ServiceEnquiry.astro';
+import { catalogQuestions, serviceBreadcrumbs, servicePages } from '../../data/service-pages';
+import { generalMsg } from '../../data/site';
+import '../../styles/service-editorial.css';
+
+const title = 'Охранные услуги в Бишкеке — Шериф Плюс';
+const description = 'Охранные услуги агентства «Шериф Плюс» в Бишкеке: личная охрана, охрана имущества и инкассация. Сравните направления и выберите, что обсудить.';
+const trail = [{ label: 'Главная', href: '/' }, { label: 'Услуги', href: '/services/' }];
+const schema = JSON.stringify(serviceBreadcrumbs(Astro.site, trail));
+const stages = [
+  ['Консультация', 'В общих словах определяем, что важно защитить.'],
+  ['Оценка потребностей', 'Уточняем задачу, формат и условия.'],
+  ['Предложение', 'Согласовываем объём работы и стоимость.'],
+  ['Организация охраны', 'Начинаем после согласования договорённостей.'],
+];
+const clientTypes = [
+  { label: 'Для себя', intro: 'Сопровождение человека или охрана частной недвижимости.', slugs: ['personal-security', 'property-security'] },
+  { label: 'Для бизнеса', intro: 'Охрана коммерческого объекта, сопровождение или инкассация. Точный формат определяется на консультации.', slugs: ['property-security', 'personal-security', 'cash-in-transit'] },
+  { label: 'Для финансовой организации', intro: 'Уточните условия инкассации и порядок согласования ответственности сторон.', slugs: ['cash-in-transit'] },
+];
+---
+<Base title={title} description={description}>
+  <script type="application/ld+json" slot="head" set:html={schema} />
+  <div class="ed-page catalog">
+    <section class="catalog-head" aria-labelledby="catalog-title">
+      <div class="wrap">
+        <ServiceTrail items={trail} />
+        <div class="catalog-head-grid">
+          <div>
+            <p class="eyebrow">Услуги агентства</p>
+            <h1 class="ed-display" id="catalog-title">Комплексные решения в сфере безопасности.</h1>
+          </div>
+          <div>
+            <p class="ed-lead">Люди, имущество, ценности. Выберите, что важно защитить, и начните с разговора.</p>
+            <a class="ed-text-link" href="#directions">Выбрать направление <Arrow dir="down" /></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-index" id="directions" aria-label="Каталог охранных услуг">
+      <div class="wrap">
+        <sherif-catalog class="direction-grid">
+          <ol class="direction-list">
+            {servicePages.map((service, index) => (
+              <li class:list={['direction', { 'is-active': index === 0 }]} data-catalog-item={service.slug}>
+                <a href={service.href} class="direction-link">
+                  <span class="ed-numeral">{service.number}</span>
+                  <span><strong>{service.title}</strong><span class="direction-copy">{service.intro}</span></span>
+                  <Arrow />
+                </a>
+                <button type="button" class="preview-button" data-preview-control={service.slug} aria-label={`Показать «${service.title}»`} aria-pressed={index === 0 ? 'true' : 'false'} aria-controls={`catalog-panel-${service.slug}`} hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9l5 5 5-5" /></svg>
+                </button>
+                <figure class="catalog-preview" id={`catalog-panel-${service.slug}`} data-preview-pane={service.slug} hidden={index !== 0}>
+                  <ServiceArtwork kind={service.slug} uid={`catalog-${service.slug}`} eager={index === 0} />
+                  <figcaption class="ed-visual-caption"><span>{service.subject} / {service.number}</span><span>{service.caption}</span></figcaption>
+                </figure>
+              </li>
+            ))}
+          </ol>
+        </sherif-catalog>
+      </div>
+    </section>
+
+    <section class="ed-section client-section" aria-labelledby="client-type">
+      <div class="wrap client-grid">
+        <div>
+          <p class="eyebrow">Выбор по задаче</p>
+          <h2 class="ed-title" id="client-type">С чего начать.</h2>
+          <p class="ed-description">Не нужно знать формат заранее. Посмотрите, какие направления ближе к вашей задаче.</p>
+        </div>
+        <div class="client-choices">
+          {clientTypes.map((client, i) => (
+            <details name="client-choice" open={i === 0}>
+              <summary><span class="ed-numeral">0{i + 1}</span>{client.label}<span class="client-toggle" aria-hidden="true"></span></summary>
+              <div class="client-panel">
+                <p>{client.intro}</p>
+                <ul>
+                  {servicePages.filter((service) => client.slugs.includes(service.slug)).map((service) => (
+                    <li><a class="ed-text-link" href={service.href}>{service.title}<Arrow /></a></li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="ed-section catalog-process" aria-labelledby="catalog-process-title">
+      <div class="wrap">
+        <p class="eyebrow">Порядок работы</p>
+        <h2 class="ed-title" id="catalog-process-title">От разговора<br />к решению.</h2>
+        <ol class="ed-steps">
+          {stages.map(([label, copy], index) => (
+            <li><p class="ed-numeral">0{index + 1}</p><h3>{label}</h3><p>{copy}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <ServiceQuestions questions={catalogQuestions} />
+    <ServiceEnquiry heading="Обсудим, что важно защитить." copy="Назовите направление или задачу в общих чертах. Подробности лучше обсуждать напрямую." message={generalMsg} />
+  </div>
+</Base>
+<script>
+  class ServiceCatalog extends HTMLElement {
+    #stop?: AbortController;
+
+    connectedCallback() {
+      if (this.#stop) return;
+      this.#stop = new AbortController();
+      const { signal } = this.#stop;
+      const panes = [...this.querySelectorAll<HTMLElement>('[data-preview-pane]')];
+      const items = [...this.querySelectorAll<HTMLElement>('[data-catalog-item]')];
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-preview-control]')];
+      const media = matchMedia('(hover: hover) and (pointer: fine)');
+      let current = panes.find((pane) => !pane.hidden)?.dataset.previewPane;
+      function activate(key: string | undefined) {
+        if (!key || key === current || !panes.some((pane) => pane.dataset.previewPane === key)) return;
+        current = key;
+        panes.forEach((pane) => { pane.hidden = pane.dataset.previewPane !== key; });
+        items.forEach((item) => { item.classList.toggle('is-active', item.dataset.catalogItem === key); });
+        buttons.forEach((button) => { button.setAttribute('aria-pressed', String(button.dataset.previewControl === key)); });
+      }
+      for (const item of items) {
+        item.addEventListener('pointerenter', (event) => {
+          if (media.matches && event.pointerType === 'mouse') activate(item.dataset.catalogItem);
+        }, { signal });
+        item.querySelector('a')?.addEventListener('focus', () => activate(item.dataset.catalogItem), { signal });
+      }
+      for (const button of buttons) {
+        button.hidden = false;
+        button.addEventListener('click', () => activate(button.dataset.previewControl), { signal });
+      }
+    }
+
+    disconnectedCallback() {
+      this.#stop?.abort();
+      this.#stop = undefined;
+    }
+  }
+  if (!customElements.get('sherif-catalog')) customElements.define('sherif-catalog', ServiceCatalog);
+</script>
+<style>
+  .catalog-head { padding-block: clamp(16px, 2.4vw, 40px) clamp(36px, 5vw, 80px); }
+  .catalog-head-grid { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(0, .85fr); align-items: end; gap: clamp(25px, 6vw, 100px); }
+  .catalog-head-grid h1 { max-width: 14ch; margin-top: clamp(15px, 2.25vw, 28px); text-wrap: initial; }
+  .catalog-head-grid .ed-display { font-size: clamp(2.3rem, 6.6vw, 7.2rem); }
+  .catalog-head-grid .ed-lead { margin-bottom: 15px; }
+  .catalog-index { padding-bottom: clamp(56px, 8vw, 118px); }
+  .direction-grid { --catalog-gap: clamp(24px, 5vw, 70px); --catalog-preview-width: calc((100% - var(--catalog-gap)) * .554); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--catalog-preview-width)); align-items: start; gap: var(--catalog-gap); }
+  .direction-grid::after { content: ''; display: block; aspect-ratio: 7 / 5; margin-bottom: 36px; }
+  .catalog-preview { position: absolute; inset: 0 0 auto auto; width: var(--catalog-preview-width); margin: 0; }
+  .direction-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ed-line); }
+  .direction { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--ed-line); transition: background .23s ease; }
+  .direction.is-active { background: #eae9e1; }
+  .direction-link { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: clamp(16px, 3vw, 31px) 12px; }
+  .direction-link .ed-numeral { margin-top: 8px; }
+  .direction-link strong { display: block; font-size: clamp(1.25rem, 2.1vw, 2.1rem); letter-spacing: -.053em; line-height: 1.15; }
+  .direction-link :global(.arw) { margin-top: 5px; }
+  .direction-copy { display: block; margin-top: 5px; font-size: clamp(.84rem, 1.1vw, .99rem); color: var(--ed-muted); line-height: 1.43; }
+  .preview-button { width: 44px; height: 44px; border: 1px solid #a09987; display: grid; align-items: center; justify-items: center; margin-inline: 0 10px; background: #f7f6ef; }
+  .preview-button svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+  .preview-button[aria-pressed="true"] { background: #22292f; border-color: #22292f; color: #faf8ee; }
+  .preview-button[aria-pressed="true"] svg { transform: rotate(180deg); }
+  .catalog-preview { animation: catalog-appear .26s ease both; }
+  @keyframes catalog-appear { from { opacity: .62; } }
+  .client-section { background: var(--ed-sheet); }
+  .client-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.34fr); align-items: start; gap: clamp(24px, 7vw, 105px); }
+  .client-grid h2, .catalog-process h2 { margin-block: 14px 22px; }
+  .client-choices { border-top: 1px solid #c4c1b3; }
+  .client-choices details { border-bottom: 1px solid #c4c1b3; }
+  .client-choices summary { min-height: 67px; cursor: pointer; display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) 1.4rem; align-items: center; gap: 12px; font-size: clamp(1rem, 1.6vw, 1.45rem); font-weight: 730; padding-block: 12px; list-style: none; }
+  .client-choices summary::-webkit-details-marker { display: none; }
+  .client-toggle { position: relative; display: block; height: 17px; width: 17px; justify-self: end; }
+  .client-toggle::before, .client-toggle::after { content: ''; position: absolute; inset: 8px 1px auto; height: 1px; background: currentColor; }
+  .client-toggle::after { transform: rotate(90deg); transition: transform .24s ease; }
+  details[open] .client-toggle::after { transform: rotate(0); }
+  .client-panel { color: var(--ed-muted); padding: 1px 6px 18px calc(1.7rem + 12px); }
+  .client-panel ul { display: flex; flex-wrap: wrap; gap: 0 18px; list-style: none; padding: 0; margin-top: 4px; }
+  .client-panel a { color: var(--ed-ink); }
+  .catalog-process { padding-bottom: 0; }
+  .catalog-process .ed-steps { margin-top: clamp(25px, 5vw, 67px); }
+  @media (max-width: 850px) {
+    .catalog-head-grid, .direction-grid, .client-grid { grid-template-columns: minmax(0, 1fr); }
+    .direction-grid::after { display: none; }
+    .catalog-preview { position: static; grid-column: 1 / -1; width: auto; padding: 0 12px 10px; }
+    .catalog-head-grid .ed-display { font-size: clamp(2.3rem, 8.4vw, 5rem); }
+    .catalog-head-grid h1 { max-width: 15ch; }
+    .catalog-head-grid .ed-lead { margin-bottom: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .direction, .client-toggle::after { transition: none; } .catalog-preview { animation: none; } }
+</style>

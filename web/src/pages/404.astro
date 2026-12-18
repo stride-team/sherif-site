@@ -1,17 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
 import Arrow from '../components/Arrow.astro';
+import '../styles/service-editorial.css';
 ---
-<Base title="Страница не найдена — «Шериф Плюс»" description="Такой страницы на сайте агентства «Шериф Плюс» нет. Перейдите на главную, чтобы выбрать услугу или связаться с агентством." canonical={false}>
-  <Fragment slot="head">
-    <meta name="robots" content="noindex" />
-  </Fragment>
-  <section class="nf" aria-labelledby="nf-h">
-    <div class="wrap">
-      <p class="code" aria-hidden="true">404</p>
-      <h1 class="h2" id="nf-h">Страница не найдена</h1>
-      <p class="muted">Возможно, ссылка устарела. Перейдите на главную или выберите услугу.</p>
-      <a class="btn btn-lg" href="/">На главную <Arrow dir="h" /></a>
+<Base title="Страница не найдена — Шериф Плюс" description="Такой страницы на сайте «Шериф Плюс» нет. Перейдите на главную или откройте каталог услуг." canonical={false}>
+  <section class="ed-page lost" aria-labelledby="lost-title">
+    <div class="wrap lost-grid">
+      <div class="lost-copy">
+        <p class="eyebrow">Ошибка 404</p>
+        <h1 class="ed-display" id="lost-title">Страница<br />не найдена.</h1>
+        <p class="ed-lead">Возможно, ссылка изменилась. Вернитесь на главную или выберите нужную услугу.</p>
+        <div class="ed-actions">
+          <a class="btn" href="/">На главную <Arrow dir="h" /></a>
+          <a class="ed-text-link" href="/services/">Смотреть услуги <Arrow /></a>
+        </div>
+      </div>
+      <div class="lost-drawing" aria-hidden="true">
+        <svg viewBox="0 0 620 465" focusable="false">
+          <path d="M20 20h580v425H20ZM0 232h620M310 0v465" fill="none" stroke="#6c7167" stroke-width="1" opacity=".43" />
+          <path d="M167 390V139l145-72 142 93v202l-142 61-145-33Z" fill="#e5e3d7" stroke="#71756b" />
+          <path d="M191 368V153l121-59 118 78v179l-118 51-121-34Z" fill="none" stroke="#8c744c" stroke-width="2" stroke-dasharray="18 7 3 7" />
+          <path d="m-14 344 636-182M-14 360l636-182" stroke="#7c6d4f" stroke-width="1" opacity=".72" />
+          <path d="M28 77h84m-42-13v26m440 285h83m-41-13v26" fill="none" stroke="#6c7167" />
+          <text x="315" y="266" fill="#2a2f2b" text-anchor="middle" font-size="104" font-family="monospace" letter-spacing="-8">404</text>
+        </svg>
+      </div>
     </div>
   </section>
 </Base>
+<style>
+  .lost { padding-block: clamp(43px, 9vw, 121px); }
+  .lost-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .88fr); gap: clamp(24px, 5vw, 82px); align-items: center; }
+  .lost-copy h1 { margin-block: 18px clamp(16px, 3vw, 30px); text-wrap: initial; }
+  .lost-copy .ed-actions { margin-top: clamp(17px, 3.5vw, 37px); }
+  .lost-drawing { background: #ebe9dc; padding: clamp(3px, 1.65vw, 24px); }
+  .lost-drawing svg { display: block; width: 100%; }
+  @media (max-width: 830px) { .lost-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

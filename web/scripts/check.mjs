@@ -21,6 +21,7 @@ const [red, yellow, green, dim, bold] = [31, 33, 32, 2, 1].map(paint);
 const fmt = (n) => (n < KB ? `${n} B` : n < KB * KB ? `${(n / KB).toFixed(1)} KB` : `${(n / KB / KB).toFixed(2)} MB`);
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 const toUrl = (s, base = BASE) => { try { return new URL(s, base); } catch { return null; } };
+const absoluteUrl = (s) => { try { return new URL(s); } catch { return null; } };
 const isInternal = (u) => u.startsWith('/') && !u.startsWith('//');
 const isJsType = (t) => !t || t === 'module' || /javascript|ecmascript/i.test(t);
 const relList = (t) => (t.attrs.rel ?? '').toLowerCase().split(/\s+/);
@@ -123,6 +124,9 @@ const pages = files
       description: meta('name', 'description') ?? '',
       ogTitle: meta('property', 'og:title') ?? meta('name', 'og:title'),
       ogDescription: meta('property', 'og:description') ?? meta('name', 'og:description'),
+      ogUrl: meta('property', 'og:url'),
+      ogImage: meta('property', 'og:image'),
+      noindex: /\b(?:noindex|none)\b/i.test(meta('name', 'robots') ?? ''),
       csp: metas.some((t) => t.attrs['http-equiv']?.toLowerCase() === 'content-security-policy' && t.attrs.content?.trim()),
       canonical: all.find((t) => t.name === 'link' && relList(t).includes('canonical'))?.attrs.href,
     };
@@ -139,7 +143,7 @@ function duplicates(field) {
 const dupTitles = duplicates('title');
 const dupDescriptions = duplicates('description');
 
-function checkInternalUrl(p, tag, attr, value, E) {
+function checkInternalUrl(tag, attr, value, E) {
   const u = toUrl(value);
   if (!u) return E(`unparsable ${attr}="${value}" on <${tag.name}>`);
   const last = u.pathname.split('/').pop();
@@ -173,10 +177,10 @@ function checkPage(p) {
   if (p.canonical === undefined) {
     if (!p.is404) E('<link rel="canonical"> is missing');
   } else {
-    const c = toUrl(p.canonical, undefined);
-    if (!c || c.protocol !== 'https:' || !p.canonical.endsWith('/'))
+    const c = absoluteUrl(p.canonical);
+    if (!c || c.protocol !== 'https:' || c.username || c.password || c.search || c.hash || !c.pathname.endsWith('/'))
       E(`canonical must be an absolute https URL ending in "/": "${p.canonical}"`);
-    else if (!p.is404 && c.pathname !== p.url) W(`canonical points to ${c.pathname}, page is ${p.url}`);
+    else if (!p.is404 && c.pathname !== p.url) E(`canonical points to ${c.pathname}, page is ${p.url}`);
   }
   if (!p.csp) E('CSP <meta http-equiv="content-security-policy"> is missing');
 
@@ -191,7 +195,7 @@ function checkPage(p) {
       const v = t.attrs[attr]?.trim();
       if (!v) continue;
       const urls = attr.endsWith('srcset') ? v.split(',').map((s) => s.trim().split(/\s+/)[0]).filter(Boolean) : [v];
-      for (const u of urls) if (isInternal(u)) checkInternalUrl(p, t, attr, u, E);
+      for (const u of urls) if (isInternal(u)) checkInternalUrl(t, attr, u, E);
     }
   }
 
@@ -212,6 +216,11 @@ function checkPage(p) {
   if (p.size > LIMIT.html) W(`HTML is ${fmt(p.size)} (> ${fmt(LIMIT.html)})`);
   if (!p.ogTitle) W('og:title is missing or empty');
   if (!p.ogDescription) W('og:description is missing or empty');
+  if (!p.is404 && p.canonical && p.ogUrl !== p.canonical) E('og:url does not match the canonical');
+  const ogImage = p.ogImage && absoluteUrl(p.ogImage);
+  if (!ogImage || ogImage.protocol !== 'https:') E('og:image must be an absolute https URL');
+  else if (p.canonical && ogImage.origin === absoluteUrl(p.canonical)?.origin && !resolvePath(ogImage.pathname))
+    E(`og:image asset is missing: ${ogImage.pathname}`);
   let prevLevel = 0;
   for (const t of p.out) {
     const level = /^h([1-6])$/.exec(t.name)?.[1];
@@ -271,10 +280,26 @@ else {
   if (!/<urlset\b[\s\S]*<\/urlset>\s*$/.test(xml)) report('/sitemap.xml', 'error', 'no complete <urlset>…</urlset> element');
   const locs = [...xml.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/g)].map((m) => decodeEntities(m[1]));
   if (!locs.length) report('/sitemap.xml', 'error', 'no <loc> entries');
+  const seen = new Set();
+  let sitemapOrigin;
   for (const loc of locs) {
-    const u = toUrl(loc, undefined);
-    if (!u || !/^https?:$/.test(u.protocol)) report('/sitemap.xml', 'error', `<loc> is not an absolute URL: ${loc}`);
-    else if (!resolvePath(u.pathname)?.rel.endsWith('.html')) report('/sitemap.xml', 'error', `<loc> ${loc} has no page in dist`);
+    const u = absoluteUrl(loc);
+    if (seen.has(loc)) report('/sitemap.xml', 'error', `duplicate <loc>: ${loc}`);
+    seen.add(loc);
+    if (!u || u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) {
+      report('/sitemap.xml', 'error', `<loc> must be an absolute https URL without credentials, query or fragment: ${loc}`);
+      continue;
+    }
+    sitemapOrigin ??= u.origin;
+    if (u.origin !== sitemapOrigin) report('/sitemap.xml', 'error', `<loc> ${loc} is on a different origin from ${sitemapOrigin}`);
+    const page = pageByRel.get(resolvePath(u.pathname)?.rel);
+    if (!page) report('/sitemap.xml', 'error', `<loc> ${loc} has no page in dist`);
+    else if (page.is404 || page.noindex) report('/sitemap.xml', 'error', `<loc> ${loc} is not indexable`);
+    else if (loc !== page.canonical) report('/sitemap.xml', 'error', `<loc> ${loc} does not match page canonical ${page.canonical ?? '(missing)'}`);
+  }
+  for (const page of pages) {
+    if (!page.is404 && !page.noindex && page.canonical && !seen.has(page.canonical))
+      report('/sitemap.xml', 'error', `page ${page.url} is missing from sitemap.xml`);
   }
 }
 for (const f of files)
