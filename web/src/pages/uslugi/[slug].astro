@@ -1,0 +1,143 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Arrow from '../../components/Arrow.astro';
+import Icon from '../../components/Icon.astro';
+import Cta from '../../sections/Cta.astro';
+import { services, contacts, wa, type Service } from '../../data/site';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+
+interface Props {
+  s: Service;
+}
+const { s } = Astro.props;
+
+const home = new URL('/', Astro.site).href;
+const url = new URL(`/uslugi/${s.slug}/`, Astro.site).href;
+const others = services.filter((o) => o.slug !== s.slug);
+const og = await getImage({ src: s.photo, width: 1200, format: 'jpg' });
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: s.title,
+      serviceType: s.title,
+      description: s.lead,
+      url,
+      image: new URL(og.src, Astro.site).href,
+      areaServed: { '@type': 'City', name: 'Бишкек' },
+      provider: {
+        '@type': 'SecurityService',
+        name: contacts.legal,
+        url: home,
+        telephone: contacts.phones.map((p) => p.href.replace('tel:', '')),
+        email: contacts.email,
+        address: { '@type': 'PostalAddress', streetAddress: 'ул. Молдокулова, 10/2', addressLocality: 'Бишкек', addressCountry: 'KG' },
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Главная', item: home },
+        { '@type': 'ListItem', position: 2, name: 'Услуги', item: `${home}#services` },
+        { '@type': 'ListItem', position: 3, name: s.title, item: url },
+      ],
+    },
+  ],
+};
+const ldJson = JSON.stringify(ld).replace(/</g, '\\u003c');
+---
+<Base title={s.seo.title} description={s.seo.description} image={og.src}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={ldJson} />
+  </Fragment>
+
+  <section class="sp-hero" aria-labelledby="sp-h1">
+    <div class="wrap sp-grid">
+      <div class="sp-txt">
+        <nav class="crumbs" aria-label="Навигационная цепочка" data-intro>
+          <a href="/">Главная</a><span aria-hidden="true">/</span>
+          <a href="/#services">Услуги</a><span aria-hidden="true">/</span>
+          <span aria-current="page">{s.title}</span>
+        </nav>
+        <h1 class="h1" id="sp-h1" data-intro data-d=".06">{s.title}</h1>
+        <p class="lead" data-intro data-d=".12">{s.lead}</p>
+        <div class="hero-acts" data-intro data-d=".18">
+          <a class="btn btn-lg" href={wa(s.message)} target="_blank" rel="noopener" data-offer data-msg={s.message}>Обсудить задачу <Arrow /></a>
+          <a class="btn btn-lg btn-ghost" href={contacts.phones[0].href}><Icon name="phone" class="ico-s" />{contacts.phones[0].label}</a>
+        </div>
+      </div>
+      <div class="sp-ph hero-main"><Photo src={s.photo} alt="" eager sizes="(min-width: 901px) 46vw, 92vw" /></div>
+    </div>
+  </section>
+
+  <section class="sec sec-white" aria-labelledby="sp-inc">
+    <div class="wrap sp-body">
+      <div class="about-txt">
+        <p class="eyebrow" data-reveal>Что входит</p>
+        <h2 class="h2" id="sp-inc" data-reveal data-d=".06">Состав услуги</h2>
+        <ol class="sp-points">
+          {s.points.map((p, i) => <li data-reveal data-d={String(0.1 + i * 0.06)}><span>0{i + 1}</span>{p}</li>)}
+        </ol>
+      </div>
+      <div>
+        <p class="eyebrow" data-reveal>Для первого разговора</p>
+        <div class="vals">
+          {s.details.map((d, i) => (
+            <div class="val" data-reveal data-d={String(i * 0.08)}>
+              <span class="ic"><Icon name={['doc', 'calc', 'lock'][i] ?? 'check'} /></span>
+              <div><h3>{d.h}</h3><p>{d.p}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="sp-pc-h">
+    <div class="wrap">
+      <div class="sp-gal">
+        {s.gallery.map((g, i) => (
+          <figure class="tile" data-reveal="scale" data-d={String(i * 0.06)}>
+            <Photo src={g.src} alt={g.alt} sizes="(min-width: 641px) 31vw, 46vw" />
+          </figure>
+        ))}
+      </div>
+
+      <div class="sp-price" data-reveal>
+        <div>
+          <p class="eyebrow">Стоимость</p>
+          <h2 class="h2" id="sp-pc-h">От чего зависит стоимость</h2>
+          <p class="muted">Стоимость рассчитывается индивидуально. Обозначьте задачу в&nbsp;общих чертах — специалист агентства подготовит предложение.</p>
+          <ul class="factors">{s.factors.map((f, i) => <li><span>0{i + 1}</span>{f}</li>)}</ul>
+        </div>
+        <div>
+          <div class="msg-box"><p class="eyebrow">Черновик сообщения</p><p>{s.message}</p></div>
+          <div class="pc-acts">
+            <a class="btn" href={wa(s.message)} target="_blank" rel="noopener" data-offer data-msg={s.message}>Написать в WhatsApp <Arrow /></a>
+            <button class="btn btn-ghost" type="button" data-lead-open data-service={s.title} hidden>Оставить заявку</button>
+          </div>
+          <p class="pc-alt">Или позвоните: <a href={contacts.phones[0].href}>{contacts.phones[0].label}</a></p>
+        </div>
+      </div>
+
+      <nav class="sp-next" aria-label="Другие услуги">
+        {others.map((o) => (
+          <a href={`/uslugi/${o.slug}/`} data-reveal>
+            <span><small>Другая услуга</small><b>{o.title}</b></span>
+            <Arrow dir="h" />
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <Cta title={`Обсудим задачу: ${s.title.toLowerCase()}?`} msg={s.message} service={s.title} />
+</Base>

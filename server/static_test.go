@@ -104,39 +104,6 @@ func TestStaticSlashRedirect(t *testing.T) {
 	}
 }
 
-func TestLegacyServiceRedirects(t *testing.T) {
-	h := newTestApp(t, nil).Handler()
-	cases := []struct{ old, canonical string }{
-		{"/uslugi/lichnaya-ohrana", "/services/personal-security/"},
-		{"/uslugi/ohrana-imushchestva", "/services/property-security/"},
-		{"/uslugi/inkassaciya", "/services/cash-in-transit/"},
-	}
-	for _, tc := range cases {
-		for _, method := range []string{http.MethodGet, http.MethodHead} {
-			for _, suffix := range []string{"", "/", "/index.html"} {
-				const query = "?utm_source=legacy&label=one%20two"
-				target := tc.old + suffix + query
-				t.Run(method+" "+target, func(t *testing.T) {
-					rec := do(h, httptest.NewRequest(method, target, nil))
-					if rec.Code != http.StatusMovedPermanently {
-						t.Fatalf("status = %d, want 301", rec.Code)
-					}
-					if got, want := rec.Header().Get("Location"), tc.canonical+query; got != want {
-						t.Errorf("Location = %q, want %q", got, want)
-					}
-					if method == http.MethodHead && rec.Body.Len() != 0 {
-						t.Errorf("HEAD returned a body")
-					}
-				})
-			}
-		}
-		rec := do(h, httptest.NewRequest(http.MethodPost, tc.old, nil))
-		if rec.Code != http.StatusMethodNotAllowed {
-			t.Errorf("POST %s: status = %d, want 405", tc.old, rec.Code)
-		}
-	}
-}
-
 func TestStaticNotFound(t *testing.T) {
 	h := newTestApp(t, nil).Handler()
 	for _, p := range []string{"/nope", "/no/such/page/", "/uslugi/missing/", "/_astro/missing.js"} {

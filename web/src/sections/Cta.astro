@@ -1,0 +1,48 @@
+---
+import Arrow from '../components/Arrow.astro';
+import Icon from '../components/Icon.astro';
+import { contacts, wa, generalMsg } from '../data/site';
+interface Props { title?: string; text?: string; msg?: string; service?: string }
+const {
+  title = 'Нужна охрана человека, объекта или инкассация?',
+  text = 'Напишите или позвоните — подберём решение под вашу задачу. Для первого разговора достаточно обозначить её в общих чертах.',
+  msg = generalMsg,
+  service,
+} = Astro.props;
+---
+<section class="sec sec-cta" id="contacts" aria-labelledby="cta-h">
+  <div class="wrap">
+    <div class="cta" data-reveal="scale">
+      <div>
+        <p class="eyebrow">Контакты</p>
+        <h2 class="h2" id="cta-h">{title}</h2>
+        <p>{text}</p>
+      </div>
+      <div class="cta-acts">
+        <a class="btn btn-lg" href={wa(msg)} target="_blank" rel="noopener" data-offer data-msg={msg}>Написать в WhatsApp <Arrow /></a>
+        <button class="btn btn-lg btn-light" type="button" data-lead-open data-service={service} hidden>Оставить заявку</button>
+        <a class="btn btn-lg btn-light" href={contacts.phones[0].href}><Icon name="phone" class="ico-s" />Позвонить</a>
+      </div>
+    </div>
+    <div class="cts">
+      <div class="ct" data-reveal data-d=".04">
+        <h3>Телефоны</h3>
+        {contacts.phones.map((p) => <a href={p.href}>{p.label}</a>)}
+      </div>
+      <div class="ct" data-reveal data-d=".1">
+        <h3>Мессенджеры</h3>
+        <a href={wa(generalMsg)} target="_blank" rel="noopener">WhatsApp</a>
+        <a href={contacts.instagram} target="_blank" rel="noopener">Instagram @sherif.kg</a>
+      </div>
+      <div class="ct" data-reveal data-d=".16">
+        <h3>Почта</h3>
+        <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
+      </div>
+      <div class="ct" data-reveal data-d=".22">
+        <h3>Адрес</h3>
+        <address>{contacts.address}</address>
+        <a class="lnk" href={contacts.map} target="_blank" rel="noopener">Открыть в 2ГИС <Arrow /></a>
+      </div>
+    </div>
+  </div>
+</section>

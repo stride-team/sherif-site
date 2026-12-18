@@ -1,114 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
-import heroArt from '../assets/photos/art-of-protection.jpg';
-import firmArt from '../assets/photos/limestone-passage.jpg';
-import Photo from '../components/Photo.astro';
-import Arrow from '../components/Arrow.astro';
-import Signature from '../components/Signature.astro';
-import ServiceArtwork from '../components/ServiceArtwork.astro';
-import { servicePages } from '../data/service-pages';
-import { contacts, services, serviceRoutes, wa, generalMsg } from '../data/site';
-import '../styles/home.css';
-import { heroCopy, audiences, collaborationSteps, generalFaq } from '../data/editorial';
+import Hero from '../sections/Hero.astro';
+import Services from '../sections/Services.astro';
+import Advantages from '../sections/Advantages.astro';
+import About from '../sections/About.astro';
+import Cta from '../sections/Cta.astro';
 
-const summaries = [
-  'Сопровождение для частных лиц. Обсудим формат, подходящий для ваших планов.',
-  'Охрана частных и коммерческих объектов с учётом назначения пространства.',
-  'Перевозка ценностей для организаций. Условия и ответственность оговариваются индивидуально.',
-];
-const clients = audiences.map(({title, services: choices}) => ({
-  title, items: choices.map(slug => services.findIndex(s => serviceRoutes[s.slug] === `/services/${slug}/`)).filter(i => i >= 0),
-}));
-const steps = [
-  { question: 'Что необходимо защитить?', field: 'protection', values: services.map((s, i) => ({ title: ['Людей', 'Недвижимость или имущество', 'Ценности при перевозке'][i], value: s.title })) },
-  { question: 'Для кого нужна защита?', field: 'audience', values: ['Для себя', 'От имени организации'].map(v => ({title: v, value: v})) },
-  { question: 'Какой формат вас интересует?', field: 'format', values: ['Разовая задача', 'Регулярное сотрудничество', 'Пока не определился'].map(v => ({title: v, value: v})) },
-];
+const title = 'Охрана в Бишкеке — «Шериф Плюс»: личная охрана, охрана имущества, инкассация';
+const description =
+  'Охранно-детективное агентство в Бишкеке: телохранители и сопровождение, охрана домов, офисов, магазинов и складов, инкассация для бизнеса. Конфиденциально, по договору.';
 ---
-<Base title="Шериф Плюс — охранное агентство в Бишкеке" description="Охранно-детективное агентство Шериф Плюс: личная охрана, охрана имущества и инкассация в Бишкеке. Обсудите задачу с агентством." home>
-  <section class="wrap masthead" aria-labelledby="intro-title">
-    <div class="masthead-copy">
-      <p class="eyebrow">Охранно-детективное агентство · Бишкек</p>
-      <h1 id="intro-title">{heroCopy.title.map(line => <span>{line}</span>)}</h1>
-      <p class="lead">{heroCopy.lead}</p>
-      <div class="masthead-actions">
-        <a class="btn" href={wa(generalMsg)} data-offer data-msg={generalMsg}>Обсудить безопасность <Arrow /></a>
-        <a class="lnk" href="/services/">Наши услуги <Arrow /></a>
-      </div>
-    </div>
-    <figure class="masthead-figure">
-      <div class="masthead-image"><Photo src={heroArt} alt="Человек в графитовом костюме на фоне светлой колоннады" eager sizes="(max-width: 865px) 92vw, (min-width: 1580px) 700px, 46vw" /></div>
-      <figcaption><span>01 / Искусство защиты</span><span>Иллюстрация, созданная ИИ</span></figcaption>
-    </figure>
-  </section>
-
-  <section class="wrap manifesto" aria-labelledby="philosophy-title">
-    <p class="eyebrow">Подход</p>
-    <h2 id="philosophy-title">Настоящая безопасность <span>— это возможность</span> не думать о безопасности.</h2>
-  </section>
-
-  <section class="home-services" aria-labelledby="services-title">
-    <div class="wrap">
-      <header class="home-split"><div><p class="eyebrow">Направления</p><h2 id="services-title" class="h2">Что важно защитить?</h2></div><a class="lnk" href="/services/">Все услуги <Arrow /></a></header>
-      <div class="service-catalog" data-service-catalog>
-        <div class="catalog-buttons" aria-label="Выбор направления">
-          {services.map((s,i) => <button type="button" data-catalog-toggle aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={'service-preview-' + i} hidden><span>{s.n}</span>{s.title}<Arrow /></button>)}
-        </div>
-        <div class="catalog-panels">
-          {services.map((s,i) => <article class:list={['catalog-panel','catalog-'+i]} id={'service-preview-' + i} data-catalog-panel>
-            <div class="catalog-visual"><ServiceArtwork kind={servicePages[i].slug} uid={'home-plate-' + i} sizes="(max-width: 550px) 92vw, 54vw" /></div>
-            <div class="catalog-copy"><h3>{s.title}</h3><p>{summaries[i]}</p><a class="lnk" href={serviceRoutes[s.slug]}>Подробнее <span class="sr">: {s.title}</span><Arrow /></a></div>
-          </article>)}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <Signature />
-
-  <section class="wrap firm-section" aria-labelledby="firm-title">
-    <figure class="firm-art"><Photo src={firmArt} alt="Светлый каменный проход с латунным поручнем" sizes="(max-width: 865px) 92vw, 46vw" /><figcaption>Архитектурная иллюстрация, созданная ИИ</figcaption></figure>
-    <div class="firm-copy"><p class="eyebrow">Шериф Плюс</p><h2 class="h2" id="firm-title">Ваше спокойствие — наша работа.</h2><p class="lead">«Шериф Плюс» — охранно-детективное агентство в Бишкеке. Работаем с тремя направлениями: личной охраной, охраной имущества и инкассацией.</p><a class="lnk" href="/about/">Об агентстве <Arrow /></a></div>
-  </section>
-
-  <section class="audience-section" aria-labelledby="audience-title">
-    <div class="wrap audience-grid">
-      <header><p class="eyebrow">Для кого</p><h2 class="h2" id="audience-title">У каждой задачи свой формат.</h2></header>
-      <div>{clients.map((c, i) => <details class="home-detail" open={i===0}><summary>{c.title}</summary><ul>{c.items.map(n => <li><a class="lnk" href={serviceRoutes[services[n].slug]}>{services[n].title} <Arrow /></a></li>)}</ul></details>)}</div>
-    </div>
-  </section>
-
-  <section class="wrap process-section" aria-labelledby="process-title">
-    <header><p class="eyebrow">Порядок работы</p><h2 class="h2" id="process-title">От разговора к решению.</h2></header>
-    <ol>{collaborationSteps.map(({title, text}, i) => <li><span class="process-index">0{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol>
-  </section>
-
-  <section class="selector-section" id="selector" aria-labelledby="selector-title">
-    <div class="wrap audience-grid">
-      <header><p class="eyebrow">Подбор услуги</p><h2 class="h2" id="selector-title">С чего начать?</h2><p>Три коротких вопроса. Без имён, адресов и номеров телефонов.</p></header>
-      <div>
-        <a data-selector-fallback class="btn" href="/services/">Посмотреть услуги <Arrow /></a>
-        <form class="selector-form" data-selector hidden>
-          <p data-step-counter class="step-counter" aria-live="polite">01 / 03</p>
-          {steps.map((s,i) => <fieldset data-step hidden={i !== 0}>
-            <legend tabindex="-1">{s.question}</legend>
-            {s.values.map(opt => <label><input type="radio" name={s.field} value={opt.value} />{opt.title}</label>)}
-          </fieldset>)}
-          <p class="selector-note" data-selector-error role="status"></p>
-          <div class="selector-actions"><button type="button" class="btn btn-ghost" data-prev disabled>Назад</button><button class="btn" type="submit" data-next>Продолжить</button></div>
-          <div class="recommendation" data-recommendation hidden><p>Подходящее направление</p><strong tabindex="-1" data-selected-service></strong><a class="lnk" href={wa(generalMsg)} target="_blank" rel="noopener noreferrer" data-draft>Открыть черновик в WhatsApp <Arrow /></a></div>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <section class="wrap audience-grid home-faq" aria-labelledby="faq-title">
-    <header><p class="eyebrow">Первый разговор</p><h2 class="h2" id="faq-title">Частые вопросы.</h2><a class="lnk" href="/faq/">Все ответы <Arrow /></a></header>
-    <div>{generalFaq.map(({question,answer}) => <details class="home-detail"><summary>{question}</summary><p>{answer}</p></details>)}</div>
-  </section>
-
-  <section class="wrap closing-section" aria-labelledby="cta-title">
-    <p class="eyebrow">Консультация</p><h2 id="cta-title">Защитите то,<br/>что действительно важно.</h2>
-    <div><a class="btn" href={wa(generalMsg)} data-offer data-msg={generalMsg}>Обсудить безопасность <Arrow /></a>{contacts.phones.map(p => <a class="closing-phone" href={p.href}>{p.label}</a>)}</div>
-  </section>
+<Base title={title} description={description} home>
+  <Hero />
+  <Services />
+  <Advantages />
+  <About />
+  <Cta />
 </Base>

@@ -1,0 +1,34 @@
+---
+import Photo from '../components/Photo.astro';
+import Arrow from '../components/Arrow.astro';
+import { gallery, contacts, steps } from '../data/site';
+---
+<section class="sec" id="about" aria-labelledby="about-h">
+  <div class="wrap">
+    <div class="about-grid">
+      <div class="about-txt">
+        <p class="eyebrow" data-reveal>О компании</p>
+        <h2 class="h2" id="about-h" data-reveal data-d=".06">«Шериф Плюс» — охранно-детективное агентство в&nbsp;Бишкеке</h2>
+        <p class="lead" data-reveal data-d=".12">Мы работаем спокойно и&nbsp;без лишнего внимания: задача обсуждается лично, условия закрепляются договором. В&nbsp;агентстве — сотрудники в&nbsp;форме, кинологическая служба со&nbsp;служебными собаками и&nbsp;автомобили с&nbsp;символикой SHERIFF.</p>
+      </div>
+      <ol class="how" data-reveal data-d=".1" aria-label="Как мы работаем">
+        {steps.map((s, i) => (
+          <li><span class="how-n">{i + 1}</span><div><b>{s.h}</b><span>{s.p}</span></div></li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="gal" aria-label="Команда, служебные собаки и техника агентства">
+      {gallery.map((g, i) => (
+        <figure class:list={['tile', g.size && `t-${g.size}`]} data-reveal="scale" data-d={String((i % 4) * 0.06)}>
+          <Photo src={g.src} alt={g.alt} sizes={g.size === 'big' || g.size === 'wide' ? '(min-width: 761px) 46vw, 92vw' : '(min-width: 761px) 23vw, 46vw'} />
+          <figcaption>{g.cap}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="gal-foot">
+      <p class="muted">Фото из Instagram агентства — сотрудники, кинологическая служба и техника.</p>
+      <a class="lnk" href={contacts.instagram} target="_blank" rel="noopener">Instagram @sherif.kg <Arrow /></a>
+    </div>
+  </div>
+</section>

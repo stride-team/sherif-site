@@ -10,7 +10,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const W = 1200, H = 630, PAD = 72;
-const C = { bg: '#F7F7F3', ink: '#171C22', gold: '#B39A69', goldText: '#66522A', mute: '#535951' };
+const C = { bg: '#F6F4EF', ink: '#14233B', gold: '#C9A35B', goldText: '#8C6526', mute: '#5B6576' };
 const at = (p) => fileURLToPath(new URL(p, import.meta.url));
 
 // ── логотип агентства (готовит scripts/logo.mjs)
@@ -19,8 +19,8 @@ const logo = await sharp(at('../src/assets/brand/logo.png')).resize({ height: LO
 const logoW = (await sharp(logo).metadata()).width;
 
 // ── фото справа: cover-кроп в скруглённый прямоугольник
-const PH = { x: 664, y: 52, w: W - 664 - 52, h: H - 104, r: 0 };
-const photoRaw = await sharp(at('../src/assets/photos/art-of-protection.jpg'))
+const PH = { x: 664, y: 52, w: W - 664 - 52, h: H - 104, r: 28 };
+const photoRaw = await sharp(at('../src/assets/photos/ig-car-dog.jpg'))
   .resize(PH.w, PH.h, { fit: 'cover', position: 'attention' })
   .toColourspace('srgb')
   .toBuffer();
@@ -132,7 +132,7 @@ try {
   const F = await outlineFonts();
   const l1 = F.bold('Охрана', { x: PAD, y: h1, ...T.h });
   const l2 = F.bold('в Бишкеке', { x: PAD, y: h2, ...T.h });
-  const g = F.semi('Искусство защиты', { x: PAD, y: gy, ...T.g });
+  const g = F.semi('спокойно и по договору', { x: PAD, y: gy, ...T.g });
   const wm = F.bold('ШЕРИФ ПЛЮС', { x: wmX, y: wmY, ...T.wm });
   const sub = F.medium('Личная охрана · Охрана имущества · Инкассация', { x: PAD, y: subY, ...T.sub });
   const right = PAD + Math.max(l1.width, l2.width, g.width, sub.width);
@@ -150,7 +150,7 @@ try {
   text = `
   <text x="${PAD}" y="${h1}" font-family="${sans}" font-weight="700" font-size="${T.h.size}" fill="${C.ink}">Охрана</text>
   <text x="${PAD}" y="${h2}" font-family="${sans}" font-weight="700" font-size="${T.h.size}" fill="${C.ink}">в Бишкеке</text>
-  <text x="${PAD}" y="${gy}" font-family="${sans}" font-weight="600" font-size="${T.g.size}" fill="${C.goldText}">Искусство защиты</text>
+  <text x="${PAD}" y="${gy}" font-family="${sans}" font-weight="600" font-size="${T.g.size}" fill="${C.goldText}">спокойно и по договору</text>
   <text x="${wmX}" y="${wmY}" font-family="${sans}" font-weight="700" font-size="${T.wm.size}" letter-spacing="${T.wm.size * T.wm.tracking}" fill="${C.ink}">ШЕРИФ ПЛЮС</text>
   <text x="${PAD}" y="${subY}" font-family="${sans}" font-size="${T.sub.size}" fill="${C.mute}">Личная охрана · Охрана имущества · Инкассация</text>`;
   mode = 'системные шрифты';

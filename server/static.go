@@ -71,14 +71,6 @@ var compressible = map[string]bool{
 	".webmanifest": true,
 }
 
-// legacyServiceRoutes preserves links to the site's previous service URLs.
-// All destinations are fixed, same-origin paths in the Astro build.
-var legacyServiceRoutes = map[string]string{
-	"/uslugi/lichnaya-ohrana":     "/services/personal-security/",
-	"/uslugi/ohrana-imushchestva": "/services/property-security/",
-	"/uslugi/inkassaciya":         "/services/cash-in-transit/",
-}
-
 // staticHandler serves the Astro build output (directory format with
 // trailing slashes) from a directory.
 type staticHandler struct {
@@ -119,11 +111,6 @@ func (h *staticHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !strings.HasPrefix(urlPath, "/") {
 		urlPath = "/" + urlPath
 	}
-	legacyPath := strings.TrimSuffix(strings.TrimSuffix(urlPath, "/index.html"), "/")
-	if target, ok := legacyServiceRoutes[legacyPath]; ok {
-		redirectStatic(w, r, target)
-		return
-	}
 	name, ok := cleanStaticPath(urlPath)
 	if !ok {
 		h.notFound(w, r)
@@ -154,19 +141,15 @@ func (h *staticHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// "/dir" -> "/dir/", keeping the query string. Leading slashes are
 		// collapsed so the target can never be "//host" (open redirect).
 		target := "/" + strings.TrimLeft(r.URL.EscapedPath(), "/") + "/"
-		redirectStatic(w, r, target)
+		if r.URL.RawQuery != "" {
+			target += "?" + r.URL.RawQuery
+		}
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		http.Redirect(w, r, target, http.StatusMovedPermanently)
 	default:
 		// Directories without index.html are never listed.
 		h.notFound(w, r)
 	}
-}
-
-func redirectStatic(w http.ResponseWriter, r *http.Request, target string) {
-	if r.URL.RawQuery != "" || r.URL.ForceQuery {
-		target += "?" + r.URL.RawQuery
-	}
-	w.Header().Set("Cache-Control", "public, max-age=3600")
-	http.Redirect(w, r, target, http.StatusMovedPermanently)
 }
 
 // cleanStaticPath turns a URL path into an fs.FS name. It rejects paths that

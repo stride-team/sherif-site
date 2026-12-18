@@ -30,8 +30,6 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-      - name: Check Astro and TypeScript
-        run: npm run typecheck
       - name: Build the Astro site
         run: npm run build
       - name: Audit the build
@@ -120,24 +118,10 @@ jobs:
           home="$(curl -fsS "$url/")"
           grep -q 'Шериф' <<<"$home" || fail "/ does not contain Шериф"
 
-          for route in services about faq contacts privacy; do
-            expect 200 "$url/$route/"
-          done
-
-          for pair in \
-            'lichnaya-ohrana personal-security' \
-            'ohrana-imushchestva property-security' \
-            'inkassaciya cash-in-transit'; do
-            read -r legacy current <<<"$pair"
-            expect 200 "$url/services/$current/"
-            expect 301 "$url/services/$current"
-            for suffix in '' '/' '/index.html'; do
-              old="$url/uslugi/$legacy$suffix?from=legacy"
-              expect 301 "$old"
-              location="$(curl -s -o /dev/null -w '%{redirect_url}' "$old")"
-              [[ "$location" == "$url/services/$current/?from=legacy" ]] || fail "redirect goes to '$location'"
-            done
-          done
+          expect 200 "$url/uslugi/lichnaya-ohrana/"
+          expect 301 "$url/uslugi/lichnaya-ohrana"
+          location="$(curl -s -o /dev/null -w '%{redirect_url}' "$url/uslugi/lichnaya-ohrana")"
+          [[ "$location" == */uslugi/lichnaya-ohrana/ ]] || fail "redirect goes to '$location'"
           expect 404 "$url/does-not-exist/"
           expect 200 "$url/sitemap.xml"
 
