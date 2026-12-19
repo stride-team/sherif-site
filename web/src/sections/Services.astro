@@ -18,7 +18,7 @@ const extraMsg = 'Здравствуйте! Интересует услуга а
       {services.map((s, i) => (
         <article class="svc" data-reveal data-d={String(i * 0.08)}>
           <a class="svc-ph" href={`/uslugi/${s.slug}/`} tabindex="-1" aria-hidden="true">
-            <Photo src={s.photo} alt="" sizes="(min-width: 1101px) 300px, (min-width: 681px) 46vw, 92vw" />
+            <Photo src={s.cardPhoto} alt="" sizes="(min-width: 1101px) 300px, (min-width: 681px) 46vw, 92vw" />
           </a>
           <div class="svc-body">
             <span class="svc-n">{s.n}</span>

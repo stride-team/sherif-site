@@ -1,4 +1,7 @@
 import guard from '../assets/photos/guard.jpg';
+import personalProtection from '../assets/photos/service-personal-protection.jpg';
+import propertySecurity from '../assets/photos/service-property-security.jpg';
+import cashInTransit from '../assets/photos/service-cash-in-transit.jpg';
 import dogWater from '../assets/photos/ig-dog-water.jpg';
 import dogLake from '../assets/photos/ig-dog-lake.jpg';
 import dogPortrait from '../assets/photos/ig-dog-portrait.jpg';
@@ -41,6 +44,7 @@ export type Service = {
   lines: [string, string];
   short: string;
   lead: string;
+  cardPhoto: ImageMetadata;
   photo: ImageMetadata;
   pos: string;
   points: string[];
@@ -59,6 +63,7 @@ export const services: Service[] = [
     lines: ['Личная', 'охрана'],
     short: 'Телохранители и сопровождение в поездках и на встречах.',
     lead: 'Сопровождение для частных клиентов и их близких. Для начала достаточно обозначить задачу: имена и маршруты обсуждаются только лично.',
+    cardPhoto: personalProtection,
     photo: guard,
     pos: '',
     points: ['Телохранители', 'Сопровождение в поездках и на встречах', 'Разовый или постоянный формат — по согласованию'],
@@ -86,6 +91,7 @@ export const services: Service[] = [
     lines: ['Охрана', 'имущества'],
     short: 'Частные и коммерческие объекты: дома, офисы, магазины и склады.',
     lead: 'Охрана частных и коммерческих объектов. Режим, число постов и обязанности сотрудников определяются с учётом объекта.',
+    cardPhoto: propertySecurity,
     photo: teamUniform,
     pos: '',
     points: ['Частные дома', 'Офисы и магазины', 'Склады и коммерческие объекты'],
@@ -113,6 +119,7 @@ export const services: Service[] = [
     lines: ['Инкассация', 'для бизнеса'],
     short: 'Для одной торговой точки или целой сети.',
     lead: 'Инкассация для компаний: от одной торговой точки до сети. Условия, порядок передачи ценностей и ответственность сторон закрепляются договором.',
+    cardPhoto: cashInTransit,
     photo: carSuv,
     pos: '',
     points: ['Одна торговая точка или сеть', 'Порядок передачи ценностей', 'Условия — по договору'],
