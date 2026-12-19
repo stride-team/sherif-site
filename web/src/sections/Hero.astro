@@ -2,6 +2,7 @@
 import Photo from '../components/Photo.astro';
 import Arrow from '../components/Arrow.astro';
 import Icon from '../components/Icon.astro';
+import heroMalinois from '../assets/photos/hero-malinois.jpg';
 import { photos, contacts, features, wa, generalMsg } from '../data/site';
 ---
 <section class="hero" aria-labelledby="hero-h">
@@ -17,7 +18,7 @@ import { photos, contacts, features, wa, generalMsg } from '../data/site';
     </div>
     <div class="hero-media">
       <div class="hero-main">
-        <Photo src={photos.carDog} alt="Служебная собака агентства у автомобиля SHERIFF" eager sizes="(min-width: 961px) 46vw, 92vw" />
+        <Photo src={heroMalinois} alt="Служебная собака малинуа рядом с автомобилем охраны" eager sizes="(min-width: 961px) 46vw, 92vw" />
       </div>
       <p class="hero-chip"><Icon name="pin" />Бишкек</p>
       <div class="hero-card">
